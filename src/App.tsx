@@ -1170,11 +1170,11 @@ export default function App() {
 
                   {/* Up to 3 chunky items side by side inside the cubby */}
                   <div
-                    className={`flex-1 min-h-0 flex items-end justify-center px-0.5 pt-1 pb-[1px] relative z-10 ${
+                    className={`flex-1 min-h-0 flex items-end justify-center px-0.5 pt-0.5 pb-0 relative z-10 ${
                       cubby.items.length === 3
-                        ? '-space-x-2'
+                        ? '-space-x-3'
                         : cubby.items.length === 2
-                        ? 'gap-0.5'
+                        ? '-space-x-1'
                         : ''
                     }`}
                   >
@@ -1186,10 +1186,10 @@ export default function App() {
                       const count = cubby.items.length;
                       const sizeClasses =
                         count === 1
-                          ? 'w-[60%] max-w-[68px] h-[94%] max-h-[88px]'
+                          ? 'w-[74%] h-[96%]'
                           : count === 2
-                          ? 'w-[48%] max-w-[60px] h-[93%] max-h-[84px]'
-                          : 'w-[40%] max-w-[52px] h-[90%] max-h-[80px]';
+                          ? 'w-[50%] h-[94%]'
+                          : 'w-[42%] h-[92%]';
 
                       return (
                         <button
