@@ -23,6 +23,7 @@ import {
   PauseModal,
 } from './components/ModalOverlays';
 import { PackingBox } from './components/PackingBox';
+import { SplashScreen } from './components/SplashScreen';
 import { TitleOverlay } from './components/TitleOverlay';
 import { WarungBackdrop } from './components/WarungBackdrop';
 import {
@@ -148,6 +149,7 @@ export default function App() {
   const [flyingItems, setFlyingItems] = useState<FlyingItem[]>([]);
   const [overflowElapsedMs, setOverflowElapsedMs] = useState(0);
   const [showInstructions, setShowInstructions] = useState(false);
+  const [showSplash, setShowSplash] = useState(true);
   const pausedByHelpRef = useRef(false);
 
   // Refs for stable access inside timers and pointer handlers
@@ -807,7 +809,8 @@ export default function App() {
       } else if (
         (e.key === 'Enter' || e.key === ' ') &&
         phaseRef.current === 'TITLE' &&
-        !showInstructions
+        !showInstructions &&
+        !showSplash
       ) {
         e.preventDefault();
         startLevel(selectedLevelNum);
@@ -815,7 +818,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [closeInstructions, handleShuffle, selectedLevelNum, showInstructions, startLevel, toggleMute]);
+  }, [closeInstructions, handleShuffle, selectedLevelNum, showInstructions, showSplash, startLevel, toggleMute]);
 
   // Hit-test padded bounding boxes of all playable cubbies for smooth snapping
   const findHitCubby = useCallback((clientX: number, clientY: number): number | null => {
@@ -1456,6 +1459,15 @@ export default function App() {
         )}
 
         {showInstructions && <InstructionsModal onClose={closeInstructions} />}
+
+        {showSplash && (
+          <SplashScreen
+            onDone={() => {
+              unlockAudio();
+              setShowSplash(false);
+            }}
+          />
+        )}
 
         {phase === 'LEVEL_CLEAR' && (
           <LevelClearModal

@@ -258,6 +258,84 @@ body,
   animation: gentleBob 2.6s ease-in-out infinite;
 }
 
+/* Splash Screen Animations */
+@keyframes splashSpinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-splash-spin {
+  animation: splashSpinSlow 26s linear infinite;
+}
+
+@keyframes splashLogoPop {
+  0% {
+    transform: scale(0.45) translateY(20px);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.06) translateY(-4px);
+    opacity: 1;
+  }
+  82% {
+    transform: scale(0.98) translateY(1px);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+}
+
+.animate-splash-logo {
+  animation: splashLogoPop 680ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes splashShimmer {
+  0% {
+    transform: translateX(-140%) skewX(-22deg);
+  }
+  100% {
+    transform: translateX(240%) skewX(-22deg);
+  }
+}
+
+.animate-splash-shimmer {
+  animation: splashShimmer 1.8s ease-in-out infinite;
+}
+
+@keyframes splashFloatItem {
+  0%, 100% {
+    transform: translateY(0px) rotate(var(--rot, 0deg));
+  }
+  50% {
+    transform: translateY(-10px) rotate(calc(var(--rot, 0deg) + 6deg));
+  }
+}
+
+.animate-splash-float {
+  animation: splashFloatItem 2.9s ease-in-out infinite;
+}
+
+@keyframes splashTwinkle {
+  0%, 100% {
+    transform: scale(0.65) rotate(0deg);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.15) rotate(22deg);
+    opacity: 1;
+  }
+}
+
+.animate-splash-twinkle {
+  animation: splashTwinkle 1.6s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .conveyor-belt,
   .animate-item-pop,
@@ -268,7 +346,12 @@ body,
   .animate-subtle-shake,
   .animate-sparkle,
   .animate-conveyor-warn,
-  .animate-gentle-bob {
+  .animate-gentle-bob,
+  .animate-splash-spin,
+  .animate-splash-logo,
+  .animate-splash-shimmer,
+  .animate-splash-float,
+  .animate-splash-twinkle {
     animation: none !important;
   }
 }
