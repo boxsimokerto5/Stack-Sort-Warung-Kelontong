@@ -7,15 +7,18 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Check,
   Clock,
+  HelpCircle,
   Pause,
   Shuffle,
   Volume2,
   VolumeX,
 } from 'lucide-react';
+import { BrandLogo } from './components/BrandLogo';
 import { CustomerArtwork } from './components/CustomerArtwork';
 import { ItemArtwork } from './components/ItemArtwork';
 import {
   GameOverModal,
+  InstructionsModal,
   LevelClearModal,
   PauseModal,
 } from './components/ModalOverlays';
@@ -136,6 +139,8 @@ export default function App() {
   const [floaters, setFloaters] = useState<FloatingFeedback[]>([]);
   const [flyingItems, setFlyingItems] = useState<FlyingItem[]>([]);
   const [overflowElapsedMs, setOverflowElapsedMs] = useState(0);
+  const [showInstructions, setShowInstructions] = useState(false);
+  const pausedByHelpRef = useRef(false);
 
   // Refs for stable access inside timers and pointer handlers
   const stageRef = useRef<HTMLDivElement | null>(null);
@@ -247,6 +252,30 @@ export default function App() {
       return updated;
     });
     if (!next) sfx.button();
+  }, []);
+
+  const openInstructions = useCallback(() => {
+    unlockAudio();
+    sfx.button();
+    setDrag(null);
+    if (phaseRef.current === 'PLAYING') {
+      pausedByHelpRef.current = true;
+      setPhase('PAUSED');
+    } else {
+      pausedByHelpRef.current = false;
+    }
+    setShowInstructions(true);
+  }, []);
+
+  const closeInstructions = useCallback(() => {
+    unlockAudio();
+    sfx.button();
+    setShowInstructions(false);
+    if (pausedByHelpRef.current) {
+      pausedByHelpRef.current = false;
+      lastTickRef.current = performance.now();
+      setPhase('PLAYING');
+    }
   }, []);
 
   // Build fresh level board
@@ -724,6 +753,10 @@ export default function App() {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' || e.key.toLowerCase() === 'p') {
+        if (showInstructions) {
+          closeInstructions();
+          return;
+        }
         if (phaseRef.current === 'PLAYING') {
           setPhase('PAUSED');
           setDrag(null);
@@ -737,7 +770,8 @@ export default function App() {
         handleShuffle();
       } else if (
         (e.key === 'Enter' || e.key === ' ') &&
-        phaseRef.current === 'TITLE'
+        phaseRef.current === 'TITLE' &&
+        !showInstructions
       ) {
         e.preventDefault();
         startLevel(selectedLevelNum);
@@ -745,7 +779,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [handleShuffle, selectedLevelNum, startLevel, toggleMute]);
+  }, [closeInstructions, handleShuffle, selectedLevelNum, showInstructions, startLevel, toggleMute]);
 
   // Hit-test padded bounding boxes of all playable cubbies for smooth snapping
   const findHitCubby = useCallback((clientX: number, clientY: number): number | null => {
@@ -905,6 +939,16 @@ export default function App() {
         }}
       />
 
+      {/* Desktop outer stage brand crest */}
+      <div className="hidden lg:flex flex-col items-center gap-2 absolute left-8 top-8 pointer-events-none select-none">
+        <div className="bg-white border-[3px] border-[#5C3419] rounded-2xl px-4 py-2 shadow-[0_6px_0_rgba(71,42,21,0.35)] -rotate-2">
+          <BrandLogo className="h-16 w-auto" />
+        </div>
+        <span className="text-xs font-extrabold text-[#5C3419] bg-[#FFF8E7]/90 border-2 border-[#5C3419] rounded-lg px-2.5 py-0.5">
+          Warung Kelontong Edition
+        </span>
+      </div>
+
       {/* Main Mobile-First Warung Cabinet */}
       <main
         ref={stageRef}
@@ -916,7 +960,7 @@ export default function App() {
         <header className="warung-awning safe-top px-2.5 pb-2 pt-1.5 border-b-[3px] border-[#5C3419] shadow-[0_3px_0_rgba(71,42,21,0.25)] shrink-0 z-20">
           <div className="flex items-center justify-between gap-1.5">
             {/* Score badge */}
-            <div className="bg-[#FFF8E7] border-2 border-[#5C3419] rounded-xl px-2.5 py-1 shadow-[0_2px_0_#5C3419] min-w-[84px] leading-tight">
+            <div className="bg-[#FFF8E7] border-2 border-[#5C3419] rounded-xl px-2 py-1 shadow-[0_2px_0_#5C3419] min-w-[74px] leading-tight">
               <div className="text-[10px] font-bold text-[#7A5130] tracking-tight">
                 SKOR
               </div>
@@ -965,8 +1009,16 @@ export default function App() {
               </span>
             </div>
 
-            {/* Compact Mute & Pause */}
+            {/* Compact Help, Mute & Pause */}
             <div className="flex items-center gap-1 shrink-0">
+              <button
+                type="button"
+                onClick={openInstructions}
+                aria-label="Petunjuk permainan"
+                className="w-8 h-8 rounded-lg bg-[#FFF8E7] border-2 border-[#5C3419] shadow-[0_2px_0_#5C3419] flex items-center justify-center text-[#5C3419] active:translate-y-0.5 cursor-pointer"
+              >
+                <HelpCircle className="w-4 h-4" />
+              </button>
               <button
                 type="button"
                 onClick={toggleMute}
@@ -1030,7 +1082,7 @@ export default function App() {
                     return (
                       <div
                         key={`${cust.id}-${ord.sku}-${idx}`}
-                        className="relative w-8 h-8 sm:w-9 sm:h-9 shrink-0 flex items-center justify-center"
+                        className="relative w-9 h-9 sm:w-10 sm:h-10 shrink-0 flex items-center justify-center"
                         title={SKU_CATALOG[ord.sku].label}
                       >
                         <ItemArtwork
@@ -1076,7 +1128,7 @@ export default function App() {
                     ref={(el) => {
                       cubbyRefs.current[cubby.index] = el;
                     }}
-                    className="warung-cubby rounded-[5px] border-2 border-[#472A15] relative overflow-visible flex flex-col"
+                    className="warung-cubby rounded-[5px] border-2 border-[#472A15] relative overflow-hidden flex flex-col"
                   >
                     <PackingBox
                       boxesSold={boxesSold}
@@ -1116,13 +1168,28 @@ export default function App() {
                     />
                   )}
 
-                  {/* Up to 3 items side by side inside the cubby */}
-                  <div className="flex-1 min-h-0 flex items-end justify-center gap-[1px] px-0.5 pt-1 pb-[2px] relative z-10">
-                    {cubby.items.map((item) => {
+                  {/* Up to 3 chunky items side by side inside the cubby */}
+                  <div
+                    className={`flex-1 min-h-0 flex items-end justify-center px-0.5 pt-1 pb-[1px] relative z-10 ${
+                      cubby.items.length === 3
+                        ? '-space-x-2'
+                        : cubby.items.length === 2
+                        ? 'gap-0.5'
+                        : ''
+                    }`}
+                  >
+                    {cubby.items.map((item, idx) => {
                       const isDraggingThis =
                         drag?.hasMoved && drag.source.uid === item.uid;
                       const isSelectedThis = selected?.uid === item.uid;
                       const isWanted = wantedSkus.has(item.sku);
+                      const count = cubby.items.length;
+                      const sizeClasses =
+                        count === 1
+                          ? 'w-[60%] max-w-[68px] h-[94%] max-h-[88px]'
+                          : count === 2
+                          ? 'w-[48%] max-w-[60px] h-[93%] max-h-[84px]'
+                          : 'w-[40%] max-w-[52px] h-[90%] max-h-[80px]';
 
                       return (
                         <button
@@ -1137,14 +1204,17 @@ export default function App() {
                             })
                           }
                           aria-label={SKU_CATALOG[item.sku].label}
-                          style={{ touchAction: 'none' }}
-                          className={`relative w-[33%] h-[88%] max-h-[68px] flex items-end justify-center select-none transition-transform duration-100 cursor-grab active:cursor-grabbing ${
+                          style={{
+                            touchAction: 'none',
+                            zIndex: isSelectedThis ? 30 : idx + 1,
+                          }}
+                          className={`relative shrink-0 ${sizeClasses} flex items-end justify-center select-none transition-transform duration-100 cursor-grab active:cursor-grabbing ${
                             cubby.isPacking
                               ? 'animate-kemas-pulse'
                               : isDraggingThis
                               ? 'opacity-25 scale-90'
                               : isSelectedThis
-                              ? '-translate-y-1.5 scale-110 drop-shadow-[0_4px_4px_rgba(255,224,102,0.9)] z-20'
+                              ? '-translate-y-1.5 scale-110 drop-shadow-[0_4px_4px_rgba(255,224,102,0.9)]'
                               : 'hover:-translate-y-0.5 animate-item-pop'
                           }`}
                         >
@@ -1152,7 +1222,7 @@ export default function App() {
                           {/* Subtle warm indicator dot when item is requested by customer */}
                           {isWanted && !cubby.isPacking && (
                             <span
-                              className="w-1.5 h-1.5 rounded-full bg-[#FFE066] border border-[#472A15] absolute top-0 right-0.5 pointer-events-none"
+                              className="w-2 h-2 rounded-full bg-[#FFE066] border border-[#472A15] absolute top-0.5 right-0.5 pointer-events-none"
                               aria-hidden="true"
                             />
                           )}
@@ -1174,10 +1244,15 @@ export default function App() {
           aria-label="Antrean barang conveyor"
           className="safe-bottom bg-[#6D4325] border-t-[3px] border-[#472A15] px-2.5 pt-1.5 pb-2 shrink-0 relative z-20"
         >
-          {/* Header strip: Label + Overflow warning + Shuffle button */}
-          <div className="flex items-center justify-between mb-1 gap-2">
-            <div className="bg-[#FFF8E7] border-2 border-[#472A15] rounded-md px-2 py-0.5 text-[10px] font-extrabold tracking-wide text-[#472A15] whitespace-nowrap">
-              ANTREAN BARANG ({conveyor.length}/{CONVEYOR_MAX})
+          {/* Header strip: Label + Brand sticker + Overflow warning + Shuffle button */}
+          <div className="flex items-center justify-between mb-1 gap-1.5">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <span className="inline-flex bg-white border-2 border-[#472A15] rounded-md px-1 py-0.5 shrink-0">
+                <BrandLogo className="h-4 w-auto" />
+              </span>
+              <div className="bg-[#FFF8E7] border-2 border-[#472A15] rounded-md px-2 py-0.5 text-[10px] font-extrabold tracking-wide text-[#472A15] whitespace-nowrap">
+                ANTREAN ({conveyor.length}/{CONVEYOR_MAX})
+              </div>
             </div>
 
             {overflowElapsedMs > 0 && (
@@ -1209,7 +1284,7 @@ export default function App() {
           <div
             className={`conveyor-belt ${
               phase !== 'PLAYING' ? 'conveyor-belt-paused' : ''
-            } rounded-lg border-2 border-[#2B2D30] shadow-[inset_0_3px_6px_rgba(0,0,0,0.45)] h-[70px] sm:h-[76px] grid grid-cols-5 gap-1.5 px-1.5 items-center relative overflow-hidden`}
+            } rounded-lg border-2 border-[#2B2D30] shadow-[inset_0_3px_6px_rgba(0,0,0,0.45)] h-[78px] sm:h-[84px] grid grid-cols-5 gap-1.5 px-1.5 items-center relative overflow-hidden`}
           >
             {Array.from({ length: CONVEYOR_MAX }).map((_, slotIdx) => {
               const item = conveyor[slotIdx];
@@ -1221,7 +1296,7 @@ export default function App() {
               return (
                 <div
                   key={item ? item.uid : `empty-${slotIdx}`}
-                  className="h-[58px] sm:h-[62px] rounded-md bg-black/22 border border-white/10 flex items-center justify-center relative"
+                  className="h-[68px] sm:h-[72px] rounded-md bg-black/22 border border-white/10 flex items-center justify-center relative"
                 >
                   {item && (
                     <button
@@ -1235,7 +1310,7 @@ export default function App() {
                       }
                       aria-label={`Ambil ${SKU_CATALOG[item.sku].label}`}
                       style={{ touchAction: 'none' }}
-                      className={`w-[92%] h-[92%] flex items-center justify-center select-none transition-transform duration-100 cursor-grab active:cursor-grabbing ${
+                      className={`w-full h-full p-0.5 flex items-center justify-center select-none transition-transform duration-100 cursor-grab active:cursor-grabbing ${
                         isDraggingThis
                           ? 'opacity-25 scale-90'
                           : isSelectedThis
@@ -1298,10 +1373,10 @@ export default function App() {
         {/* === DRAG GHOST === */}
         {drag?.hasMoved && stageRectForDrag && (
           <div
-            className="fixed z-50 pointer-events-none w-[64px] h-[64px] -translate-x-1/2 -translate-y-1/2 scale-115 drop-shadow-[0_10px_8px_rgba(71,42,21,0.45)]"
+            className="fixed z-50 pointer-events-none w-[76px] h-[76px] -translate-x-1/2 -translate-y-1/2 scale-110 drop-shadow-[0_10px_8px_rgba(71,42,21,0.45)]"
             style={{
               left: `${drag.x}px`,
-              top: `${drag.y - 12}px`,
+              top: `${drag.y - 16}px`,
             }}
           >
             <ItemArtwork sku={drag.source.sku} className="w-full h-full" />
@@ -1318,13 +1393,14 @@ export default function App() {
               setSelectedLevelNum(lvl);
             }}
             onStart={() => startLevel(selectedLevelNum)}
+            onShowInstructions={openInstructions}
             progress={progress}
             muted={muted}
             onToggleMute={toggleMute}
           />
         )}
 
-        {phase === 'PAUSED' && (
+        {phase === 'PAUSED' && !showInstructions && (
           <PauseModal
             level={levelConfig}
             onResume={() => {
@@ -1333,6 +1409,7 @@ export default function App() {
               lastTickRef.current = performance.now();
               setPhase('PLAYING');
             }}
+            onShowInstructions={openInstructions}
             onRestart={() => startLevel(levelConfig.level)}
             onMenu={() => {
               unlockAudio();
@@ -1341,6 +1418,8 @@ export default function App() {
             }}
           />
         )}
+
+        {showInstructions && <InstructionsModal onClose={closeInstructions} />}
 
         {phase === 'LEVEL_CLEAR' && (
           <LevelClearModal

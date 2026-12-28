@@ -18,7 +18,7 @@ export const ItemArtwork: React.FC<ItemArtworkProps> = ({
   switch (sku) {
     case 'mie_merah':
       return (
-        <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+        <svg viewBox="5 7 54 53" className={className} aria-hidden="true">
           <defs>
             <linearGradient id="mieRedGrad" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="#E63932" />
@@ -89,7 +89,7 @@ export const ItemArtwork: React.FC<ItemArtworkProps> = ({
 
     case 'mie_kuning':
       return (
-        <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+        <svg viewBox="5 7 54 53" className={className} aria-hidden="true">
           <defs>
             <linearGradient id="mieYellowGrad" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="#FFD447" />
@@ -148,7 +148,7 @@ export const ItemArtwork: React.FC<ItemArtworkProps> = ({
 
     case 'kopi_cokelat':
       return (
-        <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+        <svg viewBox="9 5 46 56" className={className} aria-hidden="true">
           <defs>
             <linearGradient id="kopiBrownGrad" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="#85512B" />
@@ -222,7 +222,7 @@ export const ItemArtwork: React.FC<ItemArtworkProps> = ({
 
     case 'kopi_hijau':
       return (
-        <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+        <svg viewBox="9 5 46 56" className={className} aria-hidden="true">
           <defs>
             <linearGradient id="kopiGreenGrad" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="#3B9C5C" />
@@ -283,7 +283,7 @@ export const ItemArtwork: React.FC<ItemArtworkProps> = ({
 
     case 'air_mineral':
       return (
-        <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+        <svg viewBox="14 4 36 57" className={className} aria-hidden="true">
           <defs>
             <linearGradient id="waterGrad" x1="0" y1="0" x2="1" y2="0">
               <stop offset="0%" stopColor="#9EDBFF" />
@@ -348,7 +348,7 @@ export const ItemArtwork: React.FC<ItemArtworkProps> = ({
 
     case 'soda_merah':
       return (
-        <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+        <svg viewBox="14 4 36 57" className={className} aria-hidden="true">
           <defs>
             <linearGradient id="sodaGrad" x1="0" y1="0" x2="1" y2="0">
               <stop offset="0%" stopColor="#9E1E1E" />
@@ -409,7 +409,7 @@ export const ItemArtwork: React.FC<ItemArtworkProps> = ({
 
     case 'keripik':
       return (
-        <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+        <svg viewBox="9 6 46 55" className={className} aria-hidden="true">
           <defs>
             <linearGradient id="chipBagGrad" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="#FFE173" />

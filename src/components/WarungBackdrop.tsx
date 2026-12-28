@@ -1,8 +1,9 @@
 import React from 'react';
+import { BrandLogo } from './BrandLogo';
 
 /**
  * Cozy illustrated interior warung backdrop behind the counter:
- * glass-door chiller fridge on the left, framed print in center wall,
+ * glass-door chiller fridge on the left, framed GECCKO GAME poster on center wall,
  * hanging snack/coffee sachet strips on the right, and red/green plastic baskets.
  */
 export const WarungBackdrop: React.FC = () => {
@@ -22,17 +23,10 @@ export const WarungBackdrop: React.FC = () => {
       {/* Right vertical wood post */}
       <div className="absolute top-0 bottom-0 right-0 w-2 bg-[#A67042] border-l border-[#5C3419]/40" />
 
-      {/* Center framed painting */}
-      <svg
-        viewBox="0 0 60 44"
-        className="absolute left-[38%] top-2 w-14 h-10 opacity-65"
-        aria-hidden="true"
-      >
-        <rect x="2" y="2" width="56" height="40" rx="2" fill="#FFF7E2" stroke="#9E6334" strokeWidth="3.5" />
-        <rect x="8" y="8" width="44" height="28" fill="#B7D9CF" />
-        <path d="M8 29 Q22 18 34 27 Q44 20 52 28 L52 36 L8 36 Z" fill="#8BB883" />
-        <circle cx="40" cy="16" r="4.5" fill="#FDE68A" />
-      </svg>
+      {/* Center wood-framed GECCKO GAME studio poster */}
+      <div className="absolute left-1/2 -translate-x-1/2 top-1.5 bg-white border-[2.5px] border-[#8C5327] rounded-md px-1.5 py-0.5 shadow-[0_2px_0_rgba(71,42,21,0.2)]">
+        <BrandLogo className="h-9 sm:h-10 w-auto" />
+      </div>
 
       {/* Left: Glass mini chiller fridge */}
       <svg
