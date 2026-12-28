@@ -53,7 +53,15 @@ import {
   saveProgress,
   smartShuffleCubbies,
 } from './game/logic';
-import { isMuted, setMuted, sfx, unlockAudio } from './game/sound';
+import {
+  isMuted,
+  setBgmDucked,
+  setMuted,
+  sfx,
+  startBgm,
+  stopBgm,
+  unlockAudio,
+} from './game/sound';
 import {
   ConveyorItem,
   Cubby,
@@ -195,7 +203,35 @@ export default function App() {
     activeTimeoutsRef.current = [];
   }, []);
 
-  useEffect(() => () => clearAllTimeouts(), [clearAllTimeouts]);
+  useEffect(() => () => {
+    clearAllTimeouts();
+    stopBgm();
+  }, [clearAllTimeouts]);
+
+  // Gently lower background music during pause, instructions, or game over
+  useEffect(() => {
+    setBgmDucked(phase === 'PAUSED' || phase === 'GAME_OVER' || showInstructions);
+  }, [phase, showInstructions]);
+
+  // Unlock audio & start relaxing music on very first interaction, pause when app is hidden
+  useEffect(() => {
+    const onFirstGesture = () => {
+      unlockAudio();
+    };
+    const onVisibility = () => {
+      if (document.hidden) {
+        stopBgm();
+      } else if (!isMuted()) {
+        startBgm();
+      }
+    };
+    window.addEventListener('pointerdown', onFirstGesture, { once: true, passive: true });
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.removeEventListener('pointerdown', onFirstGesture);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, []);
 
   // Spawn floating score/status text relative to the warung cabinet
   const pushFloater = useCallback(
