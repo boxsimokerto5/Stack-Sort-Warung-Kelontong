@@ -1,0 +1,282 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Fredoka", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+:root {
+  --warung-sand: #eed5a3;
+  --warung-wall: #f7e8cc;
+  --warung-wood-dark: #5c3419;
+  --warung-wood-frame: #9e6334;
+  --warung-wood-mid: #b87a46;
+  --warung-wood-light: #d6a16c;
+  --warung-ink: #472a15;
+  --warung-cream: #fff8e7;
+  --warung-gold: #f5b727;
+  --warung-cta: #d96b27;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background-color: var(--warung-sand);
+  font-family: var(--font-sans);
+  color: var(--warung-ink);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Subtle corrugated awning stripes */
+.warung-awning {
+  background-image: repeating-linear-gradient(
+    90deg,
+    #adb2b7 0px,
+    #adb2b7 10px,
+    #8d9298 10px,
+    #8d9298 18px,
+    #c6cacf 18px,
+    #c6cacf 22px
+  );
+}
+
+/* Warm wood grain texture using layered gradients */
+.warung-wood-frame {
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(71, 42, 21, 0.05) 0px,
+      rgba(71, 42, 21, 0.05) 3px,
+      transparent 3px,
+      transparent 11px
+    ),
+    linear-gradient(180deg, #b87a46 0%, #9b5f2f 55%, #8a5126 100%);
+}
+
+.warung-cubby {
+  background:
+    linear-gradient(180deg, rgba(64, 34, 14, 0.34) 0%, rgba(64, 34, 14, 0.08) 18%, rgba(255, 226, 184, 0.06) 80%, rgba(64, 34, 14, 0.22) 100%),
+    repeating-linear-gradient(
+      0deg,
+      rgba(71, 42, 21, 0.04) 0px,
+      rgba(71, 42, 21, 0.04) 2px,
+      transparent 2px,
+      transparent 9px
+    ),
+    linear-gradient(180deg, #8b542c 0%, #a5693c 35%, #b57948 100%);
+}
+
+.warung-cubby-floor {
+  background: linear-gradient(180deg, #dfa971 0%, #bf814a 60%, #8f572c 100%);
+}
+
+/* Animated conveyor belt ridges */
+.conveyor-belt {
+  background-image: repeating-linear-gradient(
+    90deg,
+    #52565c 0px,
+    #52565c 18px,
+    #45494e 18px,
+    #45494e 22px
+  );
+  background-size: 44px 100%;
+  animation: conveyorScroll 1.6s linear infinite;
+}
+
+.conveyor-belt-paused {
+  animation-play-state: paused;
+}
+
+@keyframes conveyorScroll {
+  from {
+    background-position-x: 0px;
+  }
+  to {
+    background-position-x: 44px;
+  }
+}
+
+/* Crisp cozy pop animations (compositor-only) */
+@keyframes itemPopIn {
+  0% {
+    transform: scale(0.55) translateY(-10px);
+    opacity: 0;
+  }
+  65% {
+    transform: scale(1.08) translateY(0);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+}
+
+.animate-item-pop {
+  animation: itemPopIn 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes kemasGlow {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  45% {
+    transform: scale(1.13);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.92);
+    opacity: 0.92;
+  }
+}
+
+.animate-kemas-pulse {
+  animation: kemasGlow 460ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes floatUpFade {
+  0% {
+    transform: translate(-50%, 6px) scale(0.75);
+    opacity: 0;
+  }
+  20% {
+    transform: translate(-50%, -8px) scale(1.08);
+    opacity: 1;
+  }
+  80% {
+    transform: translate(-50%, -34px) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -52px) scale(0.95);
+    opacity: 0;
+  }
+}
+
+.animate-float-up {
+  animation: floatUpFade 950ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes boxBounce {
+  0% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(1.15, 0.88);
+  }
+  60% {
+    transform: scale(0.94, 1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-box-bounce {
+  animation: boxBounce 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes customerEnter {
+  0% {
+    transform: translateY(20px) scale(0.9);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-customer-enter {
+  animation: customerEnter 320ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes subtleShake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-3px);
+  }
+  75% {
+    transform: translateX(3px);
+  }
+}
+
+.animate-subtle-shake {
+  animation: subtleShake 180ms ease-in-out;
+}
+
+@keyframes sparkleBurst {
+  0% {
+    transform: translate(0, 0) scale(0.4);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--tx), var(--ty)) scale(1.1);
+    opacity: 0;
+  }
+}
+
+.animate-sparkle {
+  animation: sparkleBurst 520ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes conveyorWarn {
+  0%, 100% {
+    opacity: 0.72;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.animate-conveyor-warn {
+  animation: conveyorWarn 650ms ease-in-out infinite;
+}
+
+@keyframes gentleBob {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.animate-gentle-bob {
+  animation: gentleBob 2.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .conveyor-belt,
+  .animate-item-pop,
+  .animate-kemas-pulse,
+  .animate-float-up,
+  .animate-box-bounce,
+  .animate-customer-enter,
+  .animate-subtle-shake,
+  .animate-sparkle,
+  .animate-conveyor-warn,
+  .animate-gentle-bob {
+    animation: none !important;
+  }
+}
+
+/* Safe area helpers for Capacitor / notched mobile screens */
+.safe-top {
+  padding-top: max(env(safe-area-inset-top, 0px), 6px);
+}
+.safe-bottom {
+  padding-bottom: max(env(safe-area-inset-bottom, 0px), 8px);
+}
